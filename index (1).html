@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSP PRIME v5 — The WAF That Understands Logic</title>
+  <meta name="description" content="Next-gen logic-aware WAF. GoTestWAF 100/100. GraphQL, Prototype Pollution, Mass Assignment protection. Built by Mahinul Alam Ramim." />
+  <meta name="theme-color" content="#05070d" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: {
+              950: '#05070d',
+              900: '#0a0f1a',
+              800: '#0f1629',
+              700: '#151e36',
+            },
+            line: 'rgba(148,163,184,0.12)',
+            mint: {
+              DEFAULT: '#34d399',
+              soft: '#6ee7b7',
+              dim: 'rgba(52,211,153,0.12)',
+            },
+            ice: '#7dd3fc',
+          },
+          boxShadow: {
+            glow: '0 0 60px rgba(52,211,153,0.15)',
+            card: '0 24px 80px rgba(0,0,0,0.45)',
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.7s ease-out both',
+            'pulse-slow': 'pulse 3.5s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: 0, transform: 'translateY(18px)' },
+              '100%': { opacity: 1, transform: 'translateY(0)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(52,211,153,0.10), transparent 55%),
+        radial-gradient(900px 500px at 90% 0%, rgba(125,211,252,0.08), transparent 50%),
+        #05070d;
+      color: #e2e8f0;
+    }
+    .gradient-text {
+      background: linear-gradient(105deg, #6ee7b7 0%, #34d399 40%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .glass {
+      background: rgba(15, 22, 41, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148,163,184,0.10);
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(148,163,184,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+    }
+    .shimmer {
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.06) 45%, transparent 65%);
+      background-size: 200% 100%;
+      animation: shimmer 4s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #05070d; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #34d399; }
+    input, select, textarea { color-scheme: dark; }
+  </style>
+</head>
+<body class="antialiased font-sans selection:bg-mint selection:text-ink-950">
+
+  <!-- Nav -->
+  <nav class="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+      <a href="#top" class="group flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-mint to-ice text-sm font-extrabold text-ink-950 shadow-glow">W</span>
+        <span class="text-lg font-bold tracking-tight text-white">
+          WSP<span class="text-mint">PRIME</span>
+          <span class="ml-1 align-top font-mono text-[10px] font-medium text-slate-500">v5</span>
+        </span>
+      </a>
+      <div class="hidden items-center gap-8 md:flex">
+        <a href="#features" class="text-sm text-slate-400 transition hover:text-white">Features</a>
+        <a href="#docs" class="text-sm text-slate-400 transition hover:text-white">Docs</a>
+        <a href="#founder" class="text-sm text-slate-400 transition hover:text-white">Founder</a>
+        <a href="#trust" class="text-sm text-slate-400 transition hover:text-white">Trust</a>
+        <a href="#beta" class="rounded-full bg-mint px-4 py-2 text-sm font-semibold text-ink-950 transition hover:bg-mint-soft">Request Beta</a>
+      </div>
+      <a href="#beta" class="rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold text-mint md:hidden">Beta</a>
+    </div>
+  </nav>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="relative overflow-hidden pt-28 pb-16 md:pt-36 md:pb-24">
+      <div class="pointer-events-none absolute inset-0 grid-bg opacity-60"></div>
+      <div class="relative mx-auto max-w-6xl px-4">
+        <div class="mx-auto max-w-3xl text-center animate-fade-up">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-mint/20 bg-mint-dim px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-mint">
+            <span class="h-1.5 w-1.5 animate-pulse-slow rounded-full bg-mint shadow-[0_0_8px_#34d399]"></span>
+            GoTestWAF 100/100 · Enforce mode ready
+          </div>
+          <h1 class="text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-7xl">
+            The WAF That<br />
+            <span class="gradient-text">Understands Logic</span>
+          </h1>
+          <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-400 md:text-lg">
+            Not another signature sheet. WSP PRIME v5 scores structure, protocol, GraphQL, prototype pollution, mass assignment patterns, and modern evasions — then blocks with <span class="font-medium text-slate-200">explainable JSON reasons</span>.
+          </p>
+          <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href="#beta" class="inline-flex min-w-[200px] items-center justify-center rounded-full bg-mint px-7 py-3.5 text-sm font-bold text-ink-950 shadow-glow transition hover:bg-mint-soft hover:scale-[1.02]">
+              Request Beta Access
+            </a>
+            <a href="#docs" class="inline-flex min-w-[200px] items-center justify-center rounded-full border border-white/10 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-mint/30 hover:bg-white/[0.06]">
+              View architecture
+            </a>
+          </div>
+        </div>
+
+        <!-- Score panel -->
+        <div class="mx-auto mt-14 max-w-4xl animate-fade-up" style="animation-delay:.12s">
+          <div class="glass relative overflow-hidden rounded-3xl p-1 shadow-card">
+            <div class="shimmer absolute inset-0 opacity-40"></div>
+            <div class="relative grid grid-cols-2 divide-x divide-white/5 md:grid-cols-4">
+              <div class="px-4 py-7 text-center md:px-6">
+                <div class="font-mono text-3xl font-bold text-white md:text-4xl">100<span class="text-mint">/100</span></div>
+                <div class="mt-1 text-[11px] uppercase tracking-wider text-slate-500">GoTestWAF</div>
+              </div>
+              <div class="px-4 py-7 text-center md:px-6">
+                <div class="font-mono text-3xl font-bold text-mint md:text-4xl">667/667</div>
+                <div class="mt-1 text-[11px] uppercase tracking-wider text-slate-500">True positives*</div>
+              </div>
+              <div class="px-4 py-7 text-center md:px-6">
+                <div class="font-mono text-3xl font-bold text-white md:text-4xl">0</div>
+                <div class="mt-1 text-[11px] uppercase tracking-wider text-slate-500">False positives*</div>
+              </div>
+              <div class="px-4 py-7 text-center md:px-6">
+                <div class="font-mono text-3xl font-bold text-white md:text-4xl">v5</div>
+                <div class="mt-1 text-[11px] uppercase tracking-wider text-slate-500">Enforce pipeline</div>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-center text-[10px] text-slate-600">*Regression benchmark baseline — not a guarantee of absolute security.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="border-t border-white/5 py-20 md:py-28">
+      <div class="mx-auto max-w-6xl px-4">
+        <div class="mb-12 max-w-2xl">
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-mint">Capabilities</p>
+          <h2 class="text-3xl font-bold tracking-tight text-white md:text-4xl">Detection for modern app logic</h2>
+          <p class="mt-3 text-slate-400">Beyond classic SQLi/XSS — built for API-era abuse classes.</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="group rounded-2xl border border-white/5 bg-ink-800/60 p-6 transition hover:-translate-y-1 hover:border-mint/25 hover:shadow-glow">
+            <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-mint-dim text-lg text-mint">◈</div>
+            <h3 class="text-lg font-semibold text-white">GraphQL Protection</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Introspection abuse, batch arrays, nested depth signals — scored before resolvers.</p>
+          </article>
+          <article class="group rounded-2xl border border-white/5 bg-ink-800/60 p-6 transition hover:-translate-y-1 hover:border-mint/25 hover:shadow-glow">
+            <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-mint-dim text-lg text-mint">⧉</div>
+            <h3 class="text-lg font-semibold text-white">Prototype Pollution</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Blocks <code class="rounded bg-black/50 px-1 font-mono text-xs text-mint">__proto__</code>, constructor.prototype, and nested JSON pollution.</p>
+          </article>
+          <article class="group rounded-2xl border border-white/5 bg-ink-800/60 p-6 transition hover:-translate-y-1 hover:border-mint/25 hover:shadow-glow">
+            <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-mint-dim text-lg text-mint">▣</div>
+            <h3 class="text-lg font-semibold text-white">Mass Assignment Guard</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Flags role / isAdmin / is_verified style privilege fields on update APIs.</p>
+          </article>
+          <article class="group rounded-2xl border border-white/5 bg-ink-800/60 p-6 transition hover:-translate-y-1 hover:border-mint/25 hover:shadow-glow">
+            <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-mint-dim text-lg text-mint">⌁</div>
+            <h3 class="text-lg font-semibold text-white">CRLF & Response Split</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Path/query CRLF with structural reasons: <code class="font-mono text-xs text-mint">crlf-path</code>, <code class="font-mono text-xs text-mint">crlf-injection</code>.</p>
+          </article>
+          <article class="group rounded-2xl border border-white/5 bg-ink-800/60 p-6 transition hover:-translate-y-1 hover:border-mint/25 hover:shadow-glow">
+            <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-mint-dim text-lg text-mint">⇪</div>
+            <h3 class="text-lg font-semibold text-white">SSRF / Metadata</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Cloud metadata and internal URL patterns elevated in risk scoring early.</p>
+          </article>
+          <article class="group rounded-2xl border border-white/5 bg-ink-800/60 p-6 transition hover:-translate-y-1 hover:border-mint/25 hover:shadow-glow">
+            <div class="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-mint-dim text-lg text-mint">⬡</div>
+            <h3 class="text-lg font-semibold text-white">Explainable Blocks</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">reason, risk_score, anomaly_score, request_id — debug without guessing.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Docs / Architecture -->
+    <section id="docs" class="border-t border-white/5 bg-ink-900/40 py-20 md:py-28">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-2">
+        <div>
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-mint">Documentation</p>
+          <h2 class="text-3xl font-bold tracking-tight text-white md:text-4xl">How WSP PRIME v5 works</h2>
+          <p class="mt-4 text-slate-400">Enforce pipeline: structural checks → rules &amp; risk → optional challenge → origin. Blocks are machine-readable.</p>
+          <ol class="mt-8 space-y-4">
+            <li class="flex gap-3 text-sm text-slate-300">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-dim font-mono text-xs font-bold text-mint">1</span>
+              Normalize path/query; inspect method, headers, body limits, CRLF, traversal.
+            </li>
+            <li class="flex gap-3 text-sm text-slate-300">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-dim font-mono text-xs font-bold text-mint">2</span>
+              Rule engine + anomaly scoring (SQLi, XSS, GraphQL, pollution, SSRF…).
+            </li>
+            <li class="flex gap-3 text-sm text-slate-300">
+              <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-dim font-mono text-xs font-bold text-mint">3</span>
+              <span><strong class="text-white">Enforce:</strong> BLOCK with reason — or ALLOW to upstream.</span>
+            </li>
+          </ol>
+          <div class="mt-8 rounded-xl border border-white/10 bg-black/40 p-4 font-mono text-xs text-mint/90">
+            <div class="mb-2 text-slate-500"># Example block response</div>
+            <pre class="leading-relaxed text-emerald-300/90">{
+  "error": "blocked",
+  "reason": "crlf-injection",
+  "risk_score": 100,
+  "request_id": "…"
+}</pre>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="absolute -inset-1 rounded-2xl bg-gradient-to-r from-mint/30 to-ice/20 opacity-40 blur-xl"></div>
+          <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-ink-950 p-6 shadow-card">
+            <div class="mb-5 flex gap-2">
+              <span class="h-3 w-3 rounded-full bg-red-500/80"></span>
+              <span class="h-3 w-3 rounded-full bg-amber-400/80"></span>
+              <span class="h-3 w-3 rounded-full bg-emerald-400/80"></span>
+            </div>
+            <div class="space-y-3 font-mono text-sm text-slate-300">
+              <p><span class="text-violet-400">GET</span> /health <span class="text-slate-600"># liveness</span></p>
+              <p class="text-mint">→ { "ok": true, "mode": "enforce" }</p>
+              <p class="pt-2"><span class="text-violet-400">GET</span> /ready</p>
+              <p class="text-slate-500">→ readiness for orchestrators</p>
+              <p class="pt-2"><span class="text-violet-400">POST</span> /* <span class="text-slate-600"># app traffic</span></p>
+              <p class="text-slate-400">Client → WSP PRIME :8000 → Origin</p>
+              <p class="pt-3 text-xs text-slate-500">Admin analytics tokenized · trusted proxy CIDRs · shadow→enforce</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Founder -->
+    <section id="founder" class="border-t border-white/5 py-20 md:py-28">
+      <div class="mx-auto max-w-4xl px-4 text-center">
+        <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-mint">Founder</p>
+        <div class="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-full bg-gradient-to-br from-mint to-ice text-2xl font-extrabold text-ink-950 shadow-glow">MR</div>
+        <h2 class="text-3xl font-bold text-white md:text-4xl">Built by Mahinul Alam Ramim</h2>
+        <p class="mt-2 text-mint">Student founder · ships and tests in the open</p>
+        <div class="mt-10 rounded-3xl border border-white/5 bg-ink-800/50 p-8 text-left md:p-10">
+          <p class="text-lg leading-relaxed text-slate-300">
+            WSP PRIME is a serious security engineering effort — enforce mode, regression suites, live tunnel attack runs, iterative structural fixes. The USP: a founder who attacks his own WAF until the blocks are real.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <span class="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-slate-400">Hands-on validation</span>
+            <span class="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-slate-400">Transparent limits</span>
+            <span class="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-slate-400">Public engineering</span>
+            <span class="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-slate-400">Beta → customers</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust -->
+    <section id="trust" class="border-t border-white/5 bg-ink-900/30 py-16">
+      <div class="mx-auto max-w-6xl px-4">
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div class="rounded-2xl border border-white/5 bg-ink-800/40 px-4 py-6 text-center">
+            <div class="text-xl font-bold text-white">100/100</div>
+            <div class="mt-1 text-xs text-slate-500">GoTestWAF scorecard</div>
+          </div>
+          <div class="rounded-2xl border border-white/5 bg-ink-800/40 px-4 py-6 text-center">
+            <div class="text-xl font-bold text-white">Enforce</div>
+            <div class="mt-1 text-xs text-slate-500">Production default mode</div>
+          </div>
+          <div class="rounded-2xl border border-white/5 bg-ink-800/40 px-4 py-6 text-center">
+            <div class="text-xl font-bold text-white">Explainable</div>
+            <div class="mt-1 text-xs text-slate-500">reason + risk_score JSON</div>
+          </div>
+          <div class="rounded-2xl border border-white/5 bg-ink-800/40 px-4 py-6 text-center">
+            <div class="text-xl font-bold text-white">Beta CRM</div>
+            <div class="mt-1 text-xs text-slate-500">Signup → pipeline</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beta form — Formspree fixed -->
+    <section id="beta" class="border-t border-white/5 py-20 md:py-28">
+      <div class="mx-auto max-w-xl px-4">
+        <div class="rounded-3xl border border-white/10 bg-gradient-to-b from-ink-800/90 to-ink-900/90 p-8 shadow-card md:p-10">
+          <div class="text-center">
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-mint">Early access</p>
+            <h2 class="mt-2 text-3xl font-bold text-white">Request Beta Access</h2>
+            <p class="mt-2 text-sm text-slate-400">First customers start here. Share your stack — we’ll respond.</p>
+          </div>
+
+          <form action="https://formspree.io/f/xbgyaobb" method="POST" class="mt-8 space-y-4">
+            <input type="hidden" name="_subject" value="WSP PRIME Beta Request" />
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="name" class="mb-1.5 block text-xs font-medium text-slate-400">Name</label>
+                <input id="name" name="name" type="text" required placeholder="Your name"
+                  class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-mint/40 focus:ring-2 focus:ring-mint/20" />
+              </div>
+              <div>
+                <label for="email" class="mb-1.5 block text-xs font-medium text-slate-400">Work email</label>
+                <input id="email" name="email" type="email" required placeholder="you@company.com"
+                  class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-mint/40 focus:ring-2 focus:ring-mint/20" />
+              </div>
+            </div>
+            <div>
+              <label for="company" class="mb-1.5 block text-xs font-medium text-slate-400">Company / Project</label>
+              <input id="company" name="company" type="text" placeholder="Startup, agency, or product"
+                class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-mint/40 focus:ring-2 focus:ring-mint/20" />
+            </div>
+            <div>
+              <label for="stack" class="mb-1.5 block text-xs font-medium text-slate-400">Stack</label>
+              <select id="stack" name="stack"
+                class="w-full appearance-none rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition focus:border-mint/40 focus:ring-2 focus:ring-mint/20">
+                <option>Node / Express / Nest</option>
+                <option>Python / FastAPI / Django</option>
+                <option>PHP / Laravel</option>
+                <option>Go</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="message" class="mb-1.5 block text-xs font-medium text-slate-400">What do you want to protect?</label>
+              <textarea id="message" name="message" rows="3" placeholder="API, admin, multi-tenant SaaS…"
+                class="w-full resize-y rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-mint/40 focus:ring-2 focus:ring-mint/20"></textarea>
+            </div>
+            <button type="submit"
+              class="w-full rounded-full bg-mint py-3.5 text-sm font-bold text-ink-950 shadow-glow transition hover:bg-mint-soft hover:scale-[1.01]">
+              Submit Beta Request
+            </button>
+            <p class="text-center text-[11px] text-slate-600">By submitting, you agree to be contacted about WSP PRIME beta.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5 py-12">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row">
+      <div class="text-center sm:text-left">
+        <div class="text-sm text-slate-400">© <span id="y"></span> WSP PRIME · Built by Mahinul Alam Ramim</div>
+        <div class="mt-1 text-xs text-slate-600">Student founder · Security engineering in public</div>
+      </div>
+      <div class="inline-flex items-center gap-2 rounded-full border border-mint/25 bg-mint-dim px-3 py-1.5 font-mono text-[11px] font-semibold text-mint">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-mint"></span>
+        Protected by WSP PRIME v5
+      </div>
+    </div>
+  </footer>
+  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
